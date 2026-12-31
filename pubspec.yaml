@@ -1,6 +1,6 @@
 name: number_paginated_list
-description: "Numbered pagination for Flutter lists and grids, with local data or remote APIs, server-side pages, and loading, empty and error states."
-version: 1.1.0
+description: "Numbered pages connected to your API, for tables, lists and grids. Keeps rows visible while loading, with cache, page sizes, refresh and custom layouts."
+version: 1.2.0
 homepage: https://github.com/RichardM20/number_paginated
 repository: https://github.com/RichardM20/number_paginated
 
@@ -11,6 +11,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  meta: ^1.15.0
   number_paginator: ^1.1.0
 
 dev_dependencies:
@@ -23,9 +24,11 @@ topics:
   - widget
   - number-paginator
   - paginated
-  - paginated-list
+  - table
 
 screenshots:
+  - description: 'A table of orders with search, page sizes and refresh'
+    path: screenshots/orders.gif
   - description: 'DemoVideoPreview'
     path: screenshots/demo.gif
   - description: 'NumberPaginated.listView'

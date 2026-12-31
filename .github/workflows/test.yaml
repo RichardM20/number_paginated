@@ -18,3 +18,5 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze lib test
       - run: flutter test
+      - run: flutter test
+        working-directory: example

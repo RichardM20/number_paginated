@@ -20,30 +20,57 @@ abstract class InMemoryPagination<T> extends Pagination<T> {
   void setAllItems(List<T> items) {
     // A copy, to notice when the original list is modified in place.
     _allItems = List.of(items);
-    setState(totalPages: fixedTotalPages ?? (items.length / limit).ceil());
+    setTotals(
+      pages: fixedTotalPages ?? (items.length / limit).ceil(),
+      items: items.length,
+    );
     _showPage(clampPage(currentPage));
   }
 
-  /// Replaces every item and goes to the first page.
+  /// Replaces every item and goes to the starting page.
   @protected
   void restart(List<T> items) {
-    setState(currentPage: 0, isLoading: false);
+    setPage(startPage);
     setAllItems(items);
+    setLoaded();
     notifyListeners();
-    onPageChanged(0);
+    onPageChanged(currentPage);
+  }
+
+  /// Replaces every item and stays on the current page, if it still exists.
+  @protected
+  void replaceItems(List<T> items) {
+    final page = currentPage;
+    setAllItems(items);
+    setLoaded();
+    notifyListeners();
+    if (currentPage != page) onPageChanged(currentPage);
+  }
+
+  @override
+  void changeLimit(int limit) {
+    if (limit == this.limit) return;
+    setLimit(limit);
+    // A load in progress uses the new limit when it ends.
+    if (!hasItems) return;
+    final page = currentPage;
+    setPage(0);
+    setAllItems(allItems);
+    notifyListeners();
+    if (page != 0) onPageChanged(0);
   }
 
   @override
   void goToPage(int page) {
     final target = clampPage(page);
-    if (!isReady || target == currentPage) return;
+    if (!hasItems || target == currentPage) return;
     _showPage(target);
     notifyListeners();
     onPageChanged(target);
   }
 
-  void _showPage(int page) => setState(
-    currentPage: page,
-    items: allItems.skip(page * limit).take(limit).toList(),
-  );
+  void _showPage(int page) {
+    setPage(page);
+    setItems(allItems.skip(page * limit).take(limit).toList());
+  }
 }

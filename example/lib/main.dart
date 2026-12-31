@@ -1,4 +1,5 @@
 import 'package:example/api_call.dart';
+import 'package:example/orders_page.dart';
 import 'package:example/user_model.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -35,7 +36,7 @@ class _PaginatedTabsPageState extends State<PaginatedTabsPage>
 
   @override
   void initState() {
-    _tabController = TabController(length: 5, vsync: this);
+    _tabController = TabController(length: 6, vsync: this);
     super.initState();
   }
 
@@ -57,6 +58,7 @@ class _PaginatedTabsPageState extends State<PaginatedTabsPage>
         controller: _tabController,
         isScrollable: true,
         tabs: const [
+          Tab(icon: Icon(Icons.table_chart), text: 'Orders table'),
           Tab(icon: Icon(Icons.list), text: 'List Local'),
           Tab(icon: Icon(Icons.list), text: 'List Network'),
           Tab(icon: Icon(Icons.cloud_download), text: 'List Paged'),
@@ -68,6 +70,7 @@ class _PaginatedTabsPageState extends State<PaginatedTabsPage>
     body: TabBarView(
       controller: _tabController,
       children: [
+        const OrdersPage(),
         _buildLocalListView(),
         _buildAsyncListView(),
         _buildPagedListView(),

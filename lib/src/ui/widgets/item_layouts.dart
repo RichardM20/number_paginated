@@ -1,38 +1,44 @@
 // See page_content.dart for why this library is still used.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:number_paginated_list/src/core/types/def_types.dart';
 import 'package:number_paginated_list/src/models/properties.dart';
+import 'package:number_paginated_list/src/ui/widgets/page_content.dart';
 
 /// Lays out the items of a page as a [ListView].
-ListBuilder listLayout<I>(GeneralProperties<I> properties) =>
-    (context, items) => ListView.separated(
+PageLayout<T> listLayout<T extends I, I>(GeneralProperties<I> properties) =>
+    (context, state, isNested) => ListView.separated(
       separatorBuilder:
           properties.separatorBuilder ?? (context, index) => const Divider(),
       padding: properties.padding,
-      physics: properties.physics,
+      // Otherwise it would take the drags meant for the outer scrollable.
+      physics:
+          isNested ? const NeverScrollableScrollPhysics() : properties.physics,
+      primary: isNested ? false : null,
       controller: properties.scrollController,
       shrinkWrap: properties.shrinkWrap,
       scrollDirection: properties.scrollDirection,
       reverse: properties.reverse,
-      itemCount: items.length,
+      itemCount: state.items.length,
       itemBuilder:
           (context, index) =>
-              properties.itemBuilder(context, index, items[index] as I),
+              properties.itemBuilder(context, index, state.items[index]),
     );
 
 /// Lays out the items of a page as a [GridView].
-ListBuilder gridLayout<I>(GeneralProperties<I> properties) =>
-    (context, items) => GridView.builder(
+PageLayout<T> gridLayout<T extends I, I>(GeneralProperties<I> properties) =>
+    (context, state, isNested) => GridView.builder(
       gridDelegate: properties.gridDelegate,
       padding: properties.padding,
-      physics: properties.physics,
+      // Otherwise it would take the drags meant for the outer scrollable.
+      physics:
+          isNested ? const NeverScrollableScrollPhysics() : properties.physics,
+      primary: isNested ? false : null,
       controller: properties.scrollController,
       shrinkWrap: properties.shrinkWrap,
       scrollDirection: properties.scrollDirection,
       reverse: properties.reverse,
-      itemCount: items.length,
+      itemCount: state.items.length,
       itemBuilder:
           (context, index) =>
-              properties.itemBuilder(context, index, items[index] as I),
+              properties.itemBuilder(context, index, state.items[index]),
     );
