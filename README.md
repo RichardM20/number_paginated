@@ -328,18 +328,19 @@ NumberPaginated<String>.listView(
 );
 ```
 
-## Migrating from 1.0.x
+## Migrating from 1.x
 
-Your code keeps compiling and working. You may see deprecation warnings for options that will be removed in 2.0.0:
+First upgrade to 1.2.0 and fix the deprecation warnings that the editor shows. Then change the version to `^2.0.0`.
 
-| Deprecated | What to do |
+| Before | What to do |
 | --- | --- |
-| `AsyncProperties.totalCount` | It was used as a number of pages, not of items, and it added empty pages. Remove it, or fetch page by page as shown below. |
-| `NumberPaginatedProps.onLoading` and `onError` | Remove them. They never had any effect, because local data does not load or fail. |
+| `AsyncProperties(totalCount: ...)` | Remove it. It was used as a number of pages, not of items, and it added empty pages. If your API is paginated, fetch page by page as shown below. |
+| `NumberPaginatedProps(onLoading: ..., onError: ...)` | Remove them. They never had any effect, because local data does not load or fail. |
+| An `itemBuilder` that uses members that the declared type does not have | Declare the real type, for example `NumberPaginated<User>.listView(...)` with a `List<User>`, or cast the item. |
 
-One more change in 2.0.0 cannot show a warning in the editor: the `item` that `itemBuilder` receives in `NumberPaginatedProps` and `AsyncProperties` will have the type of your data instead of `dynamic`. Most code will not notice. It only matters if your builder uses a member that the declared type does not have, for example with a `List<Object>`. To be ready, declare the real type: `NumberPaginated<User>.listView(...)` with a `List<User>`.
+The last one is new in 2.0.0: `item` used to be `dynamic` in `NumberPaginatedProps` and `AsyncProperties`, and now it has the type of your data.
 
-If your API returns one page at a time, change this:
+To fetch page by page, change this:
 
 ```dart
 NumberPaginated<User>.listViewAsync(

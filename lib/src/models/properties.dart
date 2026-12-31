@@ -33,9 +33,6 @@ class GeneralProperties<T> {
   /// Position of the paginator, page size selector and range of items.
   final PaginatorOptions paginatorOptions;
 
-  /// Built while the items are loading.
-  final Widget Function()? onLoading;
-
   /// Built in place of the items when there are none.
   final Widget Function()? onEmpty;
 
@@ -81,7 +78,6 @@ class GeneralProperties<T> {
     this.paginatorController,
     this.initialPage = 0,
     this.paginatorOptions = const PaginatorOptions(),
-    this.onLoading,
     this.onEmpty,
     this.padding = const EdgeInsets.all(8.0),
     this.physics = const AlwaysScrollableScrollPhysics(),
@@ -99,25 +95,15 @@ class GeneralProperties<T> {
 /// paginate them in memory.
 ///
 /// If your API returns one page at a time, use [PagedProperties].
-///
-/// The `item` of `itemBuilder` is dynamic. In 2.0.0 it will have the type [T].
-// Extends the dynamic version on purpose: giving `itemBuilder` the type T
-// could stop code written for 1.0.x from compiling.
-class AsyncProperties<T> extends GeneralProperties<dynamic> {
-  /// Number of **pages** to show, despite its name.
-  @Deprecated(
-    'totalCount is used as a number of pages, not of items, and the extra '
-    'pages are empty because fetchData is never asked for them. Remove it, or '
-    'use NumberPaginated.listViewPaged/gridViewPaged with PagedProperties to '
-    'fetch page by page. It will be removed in 2.0.0.',
-  )
-  final int? totalCount;
-
+class AsyncProperties<T> extends GeneralProperties<T> {
   /// Fetches all the items.
   ///
   /// It runs again when the parent rebuilds, except for rebuilds caused by
   /// [onPageChanged].
   final Future<List<T>> Function() fetchData;
+
+  /// Built while the items are loading.
+  final Widget Function()? onLoading;
 
   /// Built when [fetchData] fails, with the error as text.
   final Widget Function(String error)? onError;
@@ -127,18 +113,12 @@ class AsyncProperties<T> extends GeneralProperties<dynamic> {
     required super.itemBuilder,
     required super.limit,
     required this.fetchData,
-    @Deprecated(
-      'totalCount is used as a number of pages, not of items. Remove it, or '
-      'use NumberPaginated.listViewPaged/gridViewPaged with PagedProperties '
-      'to fetch page by page. It will be removed in 2.0.0.',
-    )
-    this.totalCount,
     super.onPageChanged,
     super.paginatorBuilder,
     super.paginatorController,
     super.initialPage,
     super.paginatorOptions,
-    super.onLoading,
+    this.onLoading,
     super.onEmpty,
     this.onError,
     super.padding,
@@ -154,19 +134,9 @@ class AsyncProperties<T> extends GeneralProperties<dynamic> {
 
 /// Configures `NumberPaginated.listView` and `NumberPaginated.gridView`,
 /// which paginate items that are already in memory.
-///
-/// The `item` of `itemBuilder` is dynamic. In 2.0.0 it will have the type [T].
-// Extends the dynamic version for the same reason as AsyncProperties.
-class NumberPaginatedProps<T> extends GeneralProperties<dynamic> {
+class NumberPaginatedProps<T> extends GeneralProperties<T> {
   /// All the items, across every page.
   final List<T> data;
-
-  /// Never called, because local data cannot fail.
-  @Deprecated(
-    'onError has no effect on local data. Remove it. '
-    'It will be removed in 2.0.0.',
-  )
-  final Widget Function(String error)? onError;
 
   /// Creates the configuration for local data.
   NumberPaginatedProps({
@@ -178,17 +148,7 @@ class NumberPaginatedProps<T> extends GeneralProperties<dynamic> {
     super.paginatorController,
     super.initialPage,
     super.paginatorOptions,
-    @Deprecated(
-      'onLoading has no effect on local data. Remove it. '
-      'It will be removed in 2.0.0.',
-    )
-    super.onLoading,
     super.onEmpty,
-    @Deprecated(
-      'onError has no effect on local data. Remove it. '
-      'It will be removed in 2.0.0.',
-    )
-    this.onError,
     super.padding,
     super.physics,
     super.scrollController,
@@ -214,6 +174,9 @@ class PagedProperties<T> extends GeneralProperties<T> {
   /// Change this value to go back to the first page and fetch it again, for
   /// example when a search text or a filter changes.
   final Object? refreshKey;
+
+  /// Built while the items are loading.
+  final Widget Function()? onLoading;
 
   /// Whether the items on screen stay there, dimmed, until the new ones
   /// arrive. Otherwise [onLoading] replaces them.
@@ -251,7 +214,7 @@ class PagedProperties<T> extends GeneralProperties<T> {
     super.paginatorController,
     super.initialPage,
     super.paginatorOptions,
-    super.onLoading,
+    this.onLoading,
     super.onEmpty,
     this.onError,
     super.padding,
