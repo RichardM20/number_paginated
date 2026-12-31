@@ -37,21 +37,13 @@ class NumberPaginated<T> extends PaginatedView<T> {
   factory NumberPaginated.listView({
     Key? key,
     required NumberPaginatedProps<T> properties,
-  }) => NumberPaginated._local(
-    key,
-    properties,
-    listLayout<T, dynamic>(properties),
-  );
+  }) => NumberPaginated._local(key, properties, listLayout(properties));
 
   /// Builds a paginated [GridView] from a list in memory.
   factory NumberPaginated.gridView({
     Key? key,
     required NumberPaginatedProps<T> properties,
-  }) => NumberPaginated._local(
-    key,
-    properties,
-    gridLayout<T, dynamic>(properties),
-  );
+  }) => NumberPaginated._local(key, properties, gridLayout(properties));
 
   /// Builds a paginated [ListView] from data that is fetched all at once.
   ///
@@ -59,11 +51,7 @@ class NumberPaginated<T> extends PaginatedView<T> {
   factory NumberPaginated.listViewAsync({
     Key? key,
     required AsyncProperties<T> properties,
-  }) => NumberPaginated._async(
-    key,
-    properties,
-    listLayout<T, dynamic>(properties),
-  );
+  }) => NumberPaginated._async(key, properties, listLayout(properties));
 
   /// Builds a paginated [GridView] from data that is fetched all at once.
   ///
@@ -71,23 +59,19 @@ class NumberPaginated<T> extends PaginatedView<T> {
   factory NumberPaginated.gridViewAsync({
     Key? key,
     required AsyncProperties<T> properties,
-  }) => NumberPaginated._async(
-    key,
-    properties,
-    gridLayout<T, dynamic>(properties),
-  );
+  }) => NumberPaginated._async(key, properties, gridLayout(properties));
 
   /// Builds a paginated [ListView] that fetches each page when it is needed.
   factory NumberPaginated.listViewPaged({
     Key? key,
     required PagedProperties<T> properties,
-  }) => NumberPaginated._paged(key, properties, listLayout<T, T>(properties));
+  }) => NumberPaginated._paged(key, properties, listLayout(properties));
 
   /// Builds a paginated [GridView] that fetches each page when it is needed.
   factory NumberPaginated.gridViewPaged({
     Key? key,
     required PagedProperties<T> properties,
-  }) => NumberPaginated._paged(key, properties, gridLayout<T, T>(properties));
+  }) => NumberPaginated._paged(key, properties, gridLayout(properties));
 
   /// Builds the items with [builder], for example as a table or as cards.
   ///
@@ -147,12 +131,7 @@ class NumberPaginated<T> extends PaginatedView<T> {
   ) => NumberPaginated._(
     key: key,
     limit: properties.limit,
-    source: RemotePageSource(
-      properties.fetchData,
-      // Kept until 2.0.0.
-      // ignore: deprecated_member_use_from_same_package
-      totalPages: properties.totalCount,
-    ),
+    source: RemotePageSource(properties.fetchData),
     paginatorBuilder: properties.paginatorBuilder,
     paginatorController: properties.paginatorController,
     initialPage: properties.initialPage,

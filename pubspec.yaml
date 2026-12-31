@@ -1,6 +1,6 @@
 name: number_paginated_list
 description: "Numbered pages connected to your API, for tables, lists and grids. Keeps rows visible while loading, with cache, page sizes, refresh and custom layouts."
-version: 1.2.0
+version: 2.0.0
 homepage: https://github.com/RichardM20/number_paginated
 repository: https://github.com/RichardM20/number_paginated
 

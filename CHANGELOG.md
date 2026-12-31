@@ -1,3 +1,13 @@
+## 2.0.0
+
+Removes what was deprecated in 1.1.0. If your code shows no warnings on 1.2.0, it most likely needs no changes. See [Migrating from 1.x](https://github.com/RichardM20/number_paginated#migrating-from-1x).
+
+**Breaking**
+
+* Removed `AsyncProperties.totalCount`. Use `PagedProperties` if your API is paginated.
+* Removed `onLoading` and `onError` from `NumberPaginatedProps`, where they had no effect.
+* The `item` of `itemBuilder` has the type of your data in `NumberPaginatedProps` and `AsyncProperties`, instead of `dynamic`. The editor can now complete its members and find mistakes.
+
 ## 1.2.0
 
 Everything is optional, and code written for earlier versions keeps working.

@@ -11,19 +11,12 @@ abstract class InMemoryPagination<T> extends Pagination<T> {
   List<T> get allItems => _allItems;
   List<T> _allItems = const [];
 
-  /// Replaces the number of pages that results from the items.
-  @protected
-  int? get fixedTotalPages => null;
-
   /// Replaces every item without leaving the current page, if it still exists.
   @protected
   void setAllItems(List<T> items) {
     // A copy, to notice when the original list is modified in place.
     _allItems = List.of(items);
-    setTotals(
-      pages: fixedTotalPages ?? (items.length / limit).ceil(),
-      items: items.length,
-    );
+    setTotals(pages: (items.length / limit).ceil(), items: items.length);
     _showPage(clampPage(currentPage));
   }
 

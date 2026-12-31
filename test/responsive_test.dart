@@ -62,7 +62,7 @@ void main() {
                         limit: 10,
                         initialPage: 617,
                         paginatorOptions: options,
-                        itemBuilder: (_, __, item) => Text('$item'),
+                        itemBuilder: (_, __, item) => Text(item),
                       ),
                     ),
                   ),

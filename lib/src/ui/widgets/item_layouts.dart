@@ -5,7 +5,7 @@ import 'package:number_paginated_list/src/models/properties.dart';
 import 'package:number_paginated_list/src/ui/widgets/page_content.dart';
 
 /// Lays out the items of a page as a [ListView].
-PageLayout<T> listLayout<T extends I, I>(GeneralProperties<I> properties) =>
+PageLayout<T> listLayout<T>(GeneralProperties<T> properties) =>
     (context, state, isNested) => ListView.separated(
       separatorBuilder:
           properties.separatorBuilder ?? (context, index) => const Divider(),
@@ -25,7 +25,7 @@ PageLayout<T> listLayout<T extends I, I>(GeneralProperties<I> properties) =>
     );
 
 /// Lays out the items of a page as a [GridView].
-PageLayout<T> gridLayout<T extends I, I>(GeneralProperties<I> properties) =>
+PageLayout<T> gridLayout<T>(GeneralProperties<T> properties) =>
     (context, state, isNested) => GridView.builder(
       gridDelegate: properties.gridDelegate,
       padding: properties.padding,

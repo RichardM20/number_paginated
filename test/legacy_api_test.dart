@@ -1,5 +1,4 @@
-// Covers the API published in 1.0.x. Code written against it must keep
-// compiling and working without changes.
+// Covers the API that exists since 1.0.0.
 import 'dart:async';
 
 // ignore: deprecated_member_use
@@ -108,7 +107,7 @@ void main() {
         app(
           Host(
             builder:
-                (_, rebuild) => NumberPaginated<Object>.listView(
+                (_, rebuild) => NumberPaginated<_Model>.listView(
                   properties: NumberPaginatedProps(
                     // New instances, without ==, on every build.
                     data: List.generate(6, (i) => _Model(i)),
@@ -390,29 +389,6 @@ void main() {
       );
       await settle(tester);
       expect(find.text('failed: FormatException: bad'), findsOneWidget);
-    });
-
-    testWidgets('totalCount still means a number of pages', (tester) async {
-      var total = 0;
-      await tester.pumpWidget(
-        app(
-          NumberPaginated<String>.listViewAsync(
-            properties: AsyncProperties(
-              fetchData: () async => items,
-              limit: 2,
-              // ignore: deprecated_member_use_from_same_package
-              totalCount: 9,
-              itemBuilder: (_, __, item) => Text(item),
-              paginatorBuilder: (_, __, totalPages, ___) {
-                total = totalPages;
-                return const SizedBox();
-              },
-            ),
-          ),
-        ),
-      );
-      await settle(tester);
-      expect(total, 9);
     });
 
     testWidgets('setState inside onPageChanged does not fetch again', (
