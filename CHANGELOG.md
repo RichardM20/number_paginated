@@ -1,15 +1,40 @@
-# v1.0.0 [28-05-2025]
+## 1.1.0
 
-* TODO: The package is published with the initial stable release.
+Code written for 1.0.x keeps compiling. See [Migrating from 1.0.x](https://github.com/RichardM20/number_paginated#migrating-from-10x).
 
-## v1.0.1 [28-05-2025]
+**New**
+
+* `NumberPaginated.listViewPaged` and `NumberPaginated.gridViewPaged` ask your API for one page at a time. They come with `refreshKey` to fetch again, and `onError` receives the original error and a `retry` function.
+* `onEmpty` builds a widget for when there are no items.
+
+**Deprecated, to be removed in 2.0.0**
+
+* `AsyncProperties.totalCount`. It was used as a number of pages, not of items. Use `PagedProperties` if your API is paginated.
+* `onLoading` and `onError` in `NumberPaginatedProps`. They never had any effect.
+
+**Fixed**
+
+* Calling `setState` inside `onPageChanged` no longer reloads the data endlessly or goes back to the first page.
+* Local lists keep the current page when the parent rebuilds with the same items.
+* Empty lists no longer throw an error.
+* `onPageChanged` is called once per page change instead of twice.
+* A slow response no longer replaces a more recent one.
+* The controller can be replaced, and moving it before the first page or after the last one no longer throws an error.
+* Changing the page scrolls back to the top, and stateful items no longer inherit the state of the previous page.
+* Local lists show their items on the first frame, without a loading indicator.
+
+## 1.0.2
+
+* Demo web added
+* Readme updated
+* Example adjusted to web
+
+## 1.0.1
 
 * topics added
 * repository added
 * readme fixed
 
-## v1.0.2 [29-05-2025]
+## 1.0.0
 
-* Demo web added
-* Readme updated
-* Example adjusted to web
+* The package is published with the initial stable release.

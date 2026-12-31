@@ -1,5 +1,6 @@
 import 'package:example/api_call.dart';
 import 'package:example/user_model.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:number_paginated_list/number_paginated_list.dart';
 
@@ -24,8 +25,8 @@ class PaginatedTabsPage extends StatefulWidget {
 class _PaginatedTabsPageState extends State<PaginatedTabsPage>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
-  final _localListController = NumberPaginatorController();
   final _networkListController = NumberPaginatorController();
+  final _pagedListController = NumberPaginatorController();
   final _localGridController = NumberPaginatorController();
   final _networkGridController = NumberPaginatorController();
 
@@ -34,15 +35,15 @@ class _PaginatedTabsPageState extends State<PaginatedTabsPage>
 
   @override
   void initState() {
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 5, vsync: this);
     super.initState();
   }
 
   @override
   void dispose() {
     _tabController.dispose();
-    _localListController.dispose();
     _networkListController.dispose();
+    _pagedListController.dispose();
     _localGridController.dispose();
     _networkGridController.dispose();
     super.dispose();
@@ -54,9 +55,11 @@ class _PaginatedTabsPageState extends State<PaginatedTabsPage>
       title: const Text('NumberPaginated Demo'),
       bottom: TabBar(
         controller: _tabController,
+        isScrollable: true,
         tabs: const [
           Tab(icon: Icon(Icons.list), text: 'List Local'),
           Tab(icon: Icon(Icons.list), text: 'List Network'),
+          Tab(icon: Icon(Icons.cloud_download), text: 'List Paged'),
           Tab(icon: Icon(Icons.grid_view), text: 'Grid Local'),
           Tab(icon: Icon(Icons.grid_view), text: 'Grid Network'),
         ],
@@ -67,6 +70,7 @@ class _PaginatedTabsPageState extends State<PaginatedTabsPage>
       children: [
         _buildLocalListView(),
         _buildAsyncListView(),
+        _buildPagedListView(),
         _buildLocalGridView(),
         _buildAsyncGridView(),
       ],
@@ -94,6 +98,24 @@ class _PaginatedTabsPageState extends State<PaginatedTabsPage>
       padding: const EdgeInsets.all(16),
       itemBuilder: (_, __, item) => _box('${item.id} - ${item.title}'),
       paginatorBuilder: _buildPaginator(_networkListController),
+    ),
+  );
+
+  // List that asks the API for one page at a time
+  Widget _buildPagedListView() => NumberPaginated<Post>.listViewPaged(
+    properties: PagedProperties(
+      limit: _limit,
+      fetchPage: fetchPostsPage,
+      paginatorController: _pagedListController,
+      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      padding: const EdgeInsets.all(16),
+      itemBuilder: (_, __, item) => _box('${item.id} - ${item.title}'),
+      onEmpty: () => const Center(child: Text('No posts')),
+      onError:
+          (error, retry) => Center(
+            child: TextButton(onPressed: retry, child: const Text('Try again')),
+          ),
+      paginatorBuilder: _buildPaginator(_pagedListController),
     ),
   );
 
@@ -129,6 +151,7 @@ class _PaginatedTabsPageState extends State<PaginatedTabsPage>
         color: Colors.grey[300],
         child: NumberPaginator(
           numberPages: totalPages,
+          initialPage: index,
           controller: controller,
           child: Row(
             children: [

@@ -1,0 +1,12 @@
+include: ../analysis_options.yaml
+
+# The tests are written like the apps that use the package, where `item` has
+# always been dynamic in the configurations that exist since 1.0.0.
+analyzer:
+  language:
+    strict-casts: false
+
+linter:
+  rules:
+    discarded_futures: false
+    public_member_api_docs: false
