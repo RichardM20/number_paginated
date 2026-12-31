@@ -1,6 +1,6 @@
 name: number_paginated_list
-description: "A Flutter paginated list package"
-version: 1.0.2
+description: "Numbered pagination for Flutter lists and grids, with local data or remote APIs, server-side pages, and loading, empty and error states."
+version: 1.1.0
 homepage: https://github.com/RichardM20/number_paginated
 repository: https://github.com/RichardM20/number_paginated
 
