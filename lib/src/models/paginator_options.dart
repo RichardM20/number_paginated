@@ -23,6 +23,7 @@ class PaginatorOptions {
   const PaginatorOptions({
     this.position = PaginatorPosition.bottom,
     this.spacing = 10,
+    this.maxWidth,
     this.pageSizes = const [],
     this.onPageSizeChanged,
     this.pageSizeBuilder,
@@ -35,6 +36,12 @@ class PaginatorOptions {
 
   /// Space between the paginator and the items.
   final double spacing;
+
+  /// Width limit of the paginator, which stays centered.
+  ///
+  /// Without it, the page numbers take all the width. That can be too much on
+  /// a wide screen.
+  final double? maxWidth;
 
   /// Page sizes that the user can choose from, such as `[10, 25, 50]`.
   ///

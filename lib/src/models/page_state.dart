@@ -38,7 +38,9 @@ class PageState<T> {
   /// Moves to a page, starting at zero.
   final void Function(int page) goToPage;
 
-  /// Changes the number of items per page and goes to the first one.
+  /// Changes the number of items per page and goes to the first page.
+  ///
+  /// Values that are not greater than zero are ignored.
   final void Function(int limit) changeLimit;
 
   /// Loads the items again without leaving the current page.

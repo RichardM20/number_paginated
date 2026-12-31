@@ -85,7 +85,8 @@ class PageContent<T> extends StatelessWidget {
             const Center(child: CircularProgressIndicator.adaptive()),
       );
     }
-    if (pagination.totalPages <= 0) {
+    // A page can also be empty when the total is wrong or out of date.
+    if (pagination.items.isEmpty) {
       if (builders.empty case final empty?) return frame.wrapMessage(empty());
     }
 

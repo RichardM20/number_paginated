@@ -114,6 +114,7 @@ await controller.refresh();
 | A table, cards or your own design | `NumberPaginated.custom` |
 | Pages inside a `CustomScrollView` | `SliverNumberPaginated` |
 | The paginator on top, at the bottom, or both | `PaginatorOptions.position` |
+| A paginator that does not stretch on wide screens | `PaginatorOptions.maxWidth` |
 
 ## Choose a layout
 
@@ -266,7 +267,7 @@ Common to every constructor:
 | `initialPage` | The page to show first, starting at zero. |
 | `onPageChanged` | Called with the zero-based page when the first page is ready and on each change. |
 | `paginatorController` | Moves between pages from your code. With `NumberPaginatedController` it can also refresh. Dispose it yourself. |
-| `paginatorOptions` | Position, page sizes and range of items. |
+| `paginatorOptions` | Position, width, page sizes and range of items. |
 | `paginatorBuilder` | Replaces the page numbers. |
 | `onLoading` | Shown during the first load. Remote data only. |
 | `onEmpty` | Shown when there are no items. |

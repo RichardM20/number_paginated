@@ -10,6 +10,7 @@ import 'package:number_paginated_list/src/models/page_state.dart';
 import 'package:number_paginated_list/src/models/paginator_options.dart';
 import 'package:number_paginated_list/src/ui/frames/view_frame.dart';
 import 'package:number_paginated_list/src/ui/widgets/page_content.dart';
+import 'package:number_paginated_list/src/ui/widgets/page_numbers.dart';
 import 'package:number_paginated_list/src/ui/widgets/paginator_bar.dart';
 import 'package:number_paginator/number_paginator.dart';
 
@@ -165,7 +166,7 @@ class _PaginatedViewState<T> extends State<PaginatedView<T>> {
   }
 
   void _changeLimit(int limit) {
-    if (!mounted || limit == _limit) return;
+    if (!mounted || limit <= 0 || limit == _limit) return;
     _limit = limit;
     _pagination.changeLimit(limit);
     _notify(widget.paginatorOptions.onPageSizeChanged, limit);
@@ -192,10 +193,9 @@ class _PaginatedViewState<T> extends State<PaginatedView<T>> {
         _pagination.totalPages,
         _goToPage,
       ) ??
-      NumberPaginator(
-        key: ObjectKey(_controller),
+      PageNumbers(
         controller: _controller,
-        numberPages: _pagination.totalPages,
+        totalPages: _pagination.totalPages,
         initialPage: _pagination.clampPage(_controller.currentPage),
       );
 

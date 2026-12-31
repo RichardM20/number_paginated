@@ -36,7 +36,7 @@ class GeneralProperties<T> {
   /// Built while the items are loading.
   final Widget Function()? onLoading;
 
-  /// Built in place of the list when there are no items at all.
+  /// Built in place of the items when there are none.
   final Widget Function()? onEmpty;
 
   /// Padding around the items.

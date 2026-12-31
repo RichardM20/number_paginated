@@ -9,6 +9,7 @@ Everything is optional, and code written for earlier versions keeps working.
 * `cachedPages` remembers visited pages, and `prefetchNextPage` fetches the next one in advance.
 * `NumberPaginatedController.refresh()` loads the items again without leaving the current page.
 * `PaginatorOptions` adds a page size selector, the range of items on screen, and the position of the paginator: top, bottom, both or hidden.
+* `PaginatorOptions.maxWidth` keeps the paginator centered on wide screens.
 * `initialPage` opens any page first, for example from a URL.
 * `PageResult.withoutTotal` supports APIs that only tell if there are more items.
 * Lists and grids with `shrinkWrap: true` work inside a `SingleChildScrollView`.
@@ -17,6 +18,10 @@ Everything is optional, and code written for earlier versions keeps working.
 
 * Lists and grids fetched page by page keep the previous items on screen, dimmed, while others load. Use `keepItemsWhileLoading: false` to show `onLoading` instead, or `reloadingBuilder` to change the look.
 * `PageResult.totalItems` can be null, when it was created with `PageResult.withoutTotal`.
+
+**Fixed**
+
+* With large text sizes, page numbers are no longer cut. Page 1235 could read as page 12.
 
 **Coming in 2.0.0**
 
