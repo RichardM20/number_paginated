@@ -6,24 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:number_paginated_list/number_paginated_list.dart';
 
 import 'helpers.dart';
-
-/// A server with [total] items.
-class Server {
-  Server(this.total);
-  int total;
-  bool fails = false;
-  final requests = <(int, int)>[];
-
-  Future<PageResult<String>> fetch(int page, int limit) async {
-    requests.add((page, limit));
-    if (fails) throw const FormatException('offline');
-    final all = List.generate(total, (i) => 'item $i');
-    return PageResult(
-      items: all.skip(page * limit).take(limit).toList(),
-      totalItems: total,
-    );
-  }
-}
+import 'server.dart';
 
 void main() {
   testWidgets('fetches only the page that is shown', (tester) async {

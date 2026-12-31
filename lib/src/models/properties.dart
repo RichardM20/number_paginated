@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:number_paginated_list/src/core/types/def_types.dart';
 import 'package:number_paginated_list/src/models/page_result.dart';
+import 'package:number_paginated_list/src/models/paginator_options.dart';
 import 'package:number_paginator/number_paginator.dart';
 
 /// Options shared by every kind of data source.
@@ -23,6 +24,15 @@ class GeneralProperties<T> {
   /// Whoever creates the controller must dispose it.
   final NumberPaginatorController? paginatorController;
 
+  /// The page to show first, starting at zero.
+  ///
+  /// It is only read when the widget is created. On the web, take it from the
+  /// URL so that a page can be shared or reloaded.
+  final int initialPage;
+
+  /// Position of the paginator, page size selector and range of items.
+  final PaginatorOptions paginatorOptions;
+
   /// Built while the items are loading.
   final Widget Function()? onLoading;
 
@@ -39,6 +49,9 @@ class GeneralProperties<T> {
   final ScrollController? scrollController;
 
   /// Whether the list or grid takes only the space that its items need.
+  ///
+  /// It must be true inside another scrollable widget, such as a
+  /// [SingleChildScrollView]. In that case the outer one does the scrolling.
   final bool shrinkWrap;
 
   /// Direction in which the list or grid scrolls.
@@ -66,6 +79,8 @@ class GeneralProperties<T> {
     this.onPageChanged,
     this.paginatorBuilder,
     this.paginatorController,
+    this.initialPage = 0,
+    this.paginatorOptions = const PaginatorOptions(),
     this.onLoading,
     this.onEmpty,
     this.padding = const EdgeInsets.all(8.0),
@@ -75,7 +90,8 @@ class GeneralProperties<T> {
     this.scrollDirection = Axis.vertical,
     this.reverse = false,
     this.separatorBuilder,
-  }) : assert(limit > 0, 'limit must be greater than zero');
+  }) : assert(limit > 0, 'limit must be greater than zero'),
+       assert(initialPage >= 0, 'initialPage cannot be negative');
 }
 
 /// Configures `NumberPaginated.listViewAsync` and
@@ -118,6 +134,8 @@ class AsyncProperties<T> extends GeneralProperties<dynamic> {
     super.onPageChanged,
     super.paginatorBuilder,
     super.paginatorController,
+    super.initialPage,
+    super.paginatorOptions,
     super.onLoading,
     super.onEmpty,
     this.onError,
@@ -154,6 +172,8 @@ class NumberPaginatedProps<T> extends GeneralProperties<dynamic> {
     super.onPageChanged,
     super.paginatorBuilder,
     super.paginatorController,
+    super.initialPage,
+    super.paginatorOptions,
     @Deprecated(
       'onLoading has no effect on local data. Remove it. '
       'It will be removed in 2.0.0.',
@@ -191,6 +211,24 @@ class PagedProperties<T> extends GeneralProperties<T> {
   /// example when a search text or a filter changes.
   final Object? refreshKey;
 
+  /// Whether the items on screen stay there, dimmed, until the new ones
+  /// arrive. Otherwise [onLoading] replaces them.
+  final bool keepItemsWhileLoading;
+
+  /// Replaces the dimming of [keepItemsWhileLoading]. It receives the list or
+  /// grid with the previous items.
+  final Widget Function(BuildContext context, Widget child)? reloadingBuilder;
+
+  /// How many visited pages are remembered besides the current one, to go back
+  /// without fetching. By default there are none, so the data is always fresh.
+  ///
+  /// They are forgotten when [limit] or [refreshKey] change and when
+  /// `NumberPaginatedController.refresh` is called.
+  final int cachedPages;
+
+  /// Whether the next page is fetched before the user asks for it.
+  final bool prefetchNextPage;
+
   /// Built when [fetchPage] fails. Call `retry` to ask for the same page.
   final Widget Function(Object error, VoidCallback retry)? onError;
 
@@ -200,9 +238,15 @@ class PagedProperties<T> extends GeneralProperties<T> {
     required super.limit,
     required this.fetchPage,
     this.refreshKey,
+    this.keepItemsWhileLoading = true,
+    this.reloadingBuilder,
+    this.cachedPages = 0,
+    this.prefetchNextPage = false,
     super.onPageChanged,
     super.paginatorBuilder,
     super.paginatorController,
+    super.initialPage,
+    super.paginatorOptions,
     super.onLoading,
     super.onEmpty,
     this.onError,
@@ -214,5 +258,5 @@ class PagedProperties<T> extends GeneralProperties<T> {
     super.reverse,
     super.separatorBuilder,
     super.gridDelegate,
-  });
+  }) : assert(cachedPages >= 0, 'cachedPages cannot be negative');
 }

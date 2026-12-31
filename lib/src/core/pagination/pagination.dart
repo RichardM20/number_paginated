@@ -1,79 +1,107 @@
 import 'package:flutter/foundation.dart';
-
-/// Where a paginated widget gets its items from.
-///
-/// To support a new kind of data, implement this class together with its
-/// [Pagination]. The widgets do not depend on any particular implementation.
-abstract class DataSource<T> {
-  /// Lets subclasses be constant.
-  const DataSource();
-
-  /// Creates the object that paginates this kind of data.
-  Pagination<T> createPagination(int limit, ValueChanged<int> onPageChanged);
-}
+import 'package:number_paginated_list/src/core/pagination/page_source.dart';
+import 'package:number_paginated_list/src/models/page_range.dart';
 
 /// Holds the current page and decides when its items are loaded.
 ///
 /// It knows nothing about widgets, which listen to it to show its state.
 abstract class Pagination<T> extends ChangeNotifier {
   /// Creates a pagination with nothing loaded yet.
-  Pagination(this.limit, this.onPageChanged);
-
-  /// Number of items per page.
-  @protected
-  int limit;
+  Pagination(this._limit, this.onPageChanged);
 
   /// Called with the zero-based page after listeners are notified.
   @protected
   final ValueChanged<int> onPageChanged;
 
-  /// The items of the current page.
+  /// Number of items per page.
+  int get limit => _limit;
+  int _limit;
+
+  /// The items that can be shown, which belong to [itemsPage].
   List<T> get items => _items;
   List<T> _items = const [];
+
+  /// The page that [items] belong to.
+  ///
+  /// It is not [currentPage] while the next page loads.
+  int get itemsPage => _itemsPage;
+  int _itemsPage = 0;
+  int _itemsStart = 0;
 
   /// The current page, starting at zero.
   int get currentPage => _currentPage;
   int _currentPage = 0;
 
-  /// How many pages there are, or zero while it is unknown.
+  /// How many pages are known to exist, or zero before the first load.
   int get totalPages => _totalPages;
   int _totalPages = 0;
 
-  /// Whether the items are being loaded.
+  /// How many items exist across all pages, or null if it is unknown.
+  int? get totalItems => _totalItems;
+  int? _totalItems;
+
+  /// The position of [items] among all the items.
+  PageRange get range => PageRange(
+    first: items.isEmpty ? 0 : _itemsStart + 1,
+    last: items.isEmpty ? 0 : _itemsStart + items.length,
+    total: totalItems,
+  );
+
+  /// Whether items are being loaded.
   bool get isLoading => _isLoading;
   bool _isLoading = true;
+
+  /// Whether [items] stay visible while others are loaded.
+  bool get keepsItems => _keepsItems;
+  bool _keepsItems = false;
 
   /// Why the last load failed, if it did.
   Object? get error => _error;
   Object? _error;
 
-  /// Whether [items] are up to date.
-  bool get isReady => !isLoading && error == null;
+  /// Whether [items] can be shown.
+  bool get hasItems => error == null && (!isLoading || keepsItems);
 
   /// Whether the user can move to another page now.
-  bool get canChangePage => isReady && totalPages > 0;
+  bool get canChangePage => hasItems && totalPages > 0;
+
+  /// The page to show after the first load.
+  @protected
+  int startPage = 0;
 
   int _loadId = 0;
   bool _isDisposed = false;
 
-  /// Starts loading.
+  /// Starts loading, to show [initialPage] first.
   ///
   /// It is called while building, so listeners must be notified later. When
   /// [showNow] is true, items already in memory can be available right away.
-  void start({required bool showNow});
+  @mustCallSuper
+  void start({required bool showNow, int initialPage = 0}) {
+    startPage = initialPage;
+    _currentPage = initialPage;
+  }
 
   /// Adopts the configuration of a rebuilt widget.
   ///
   /// It is called while building, so listeners must be notified later.
   /// [afterPageChange] tells if the rebuild can come from [onPageChanged].
   void update(
-    covariant DataSource<T> source,
+    covariant PageSource<T> source,
     int limit, {
     required bool afterPageChange,
   });
 
+  /// Changes the number of items per page and goes to the first one.
+  void changeLimit(int limit);
+
   /// Moves to [page], or to the closest one that exists.
   void goToPage(int page);
+
+  /// Loads the items again without leaving the current page.
+  ///
+  /// It completes when loading ends, even if it fails.
+  Future<void> refresh();
 
   /// Tries again after an error.
   void retry() {}
@@ -82,20 +110,46 @@ abstract class Pagination<T> extends ChangeNotifier {
   int clampPage(int page) =>
       totalPages <= 0 ? 0 : page.clamp(0, totalPages - 1);
 
-  /// Changes only the given values. Any change clears the previous error.
+  /// Changes the page size without loading anything.
   @protected
-  void setState({
-    List<T>? items,
-    int? currentPage,
-    int? totalPages,
-    bool? isLoading,
-    Object? error,
-  }) {
-    _items = items ?? _items;
-    _currentPage = currentPage ?? _currentPage;
-    _totalPages = totalPages ?? _totalPages;
-    _isLoading = isLoading ?? _isLoading;
-    _error = error;
+  void setLimit(int limit) => _limit = limit;
+
+  /// Moves to [page] without loading anything.
+  @protected
+  void setPage(int page) => _currentPage = page;
+
+  /// Changes how many pages and items exist. [items] is null if unknown.
+  @protected
+  void setTotals({required int pages, required int? items}) {
+    _totalPages = pages;
+    _totalItems = items;
+  }
+
+  /// Marks the start of a load.
+  ///
+  /// With [keepItems], the items on screen stay there in the meantime.
+  @protected
+  void setLoading({bool keepItems = false}) {
+    _keepsItems = keepItems && hasItems && items.isNotEmpty;
+    _isLoading = true;
+    _error = null;
+  }
+
+  /// Shows the items of the current page.
+  @protected
+  void setItems(List<T> items) {
+    _items = items;
+    _itemsPage = currentPage;
+    _itemsStart = currentPage * limit;
+  }
+
+  /// Marks the end of a successful load.
+  @protected
+  void setLoaded() {
+    _isLoading = false;
+    _keepsItems = false;
+    _error = null;
+    startPage = 0;
   }
 
   /// Runs [load] and returns its result, or null if it failed or if it is no
@@ -105,20 +159,30 @@ abstract class Pagination<T> extends ChangeNotifier {
     final id = ++_loadId;
     try {
       final result = await load();
-      return _isDisposed || id != _loadId ? null : result;
+      return isDisposed || id != _loadId ? null : result;
     } catch (error) {
-      if (!_isDisposed && id == _loadId) {
-        setState(isLoading: false, error: error);
+      if (!isDisposed && id == _loadId) {
+        _isLoading = false;
+        _keepsItems = false;
+        _error = error;
         notifyListeners();
       }
       return null;
     }
   }
 
+  /// Makes [runLoad] ignore the load that is in progress, if any.
+  @protected
+  void cancelLoad() => _loadId++;
+
+  /// Whether [dispose] was called.
+  @protected
+  bool get isDisposed => _isDisposed;
+
   /// Runs [action] once the current build is over, unless disposed by then.
   @protected
   void afterBuild(VoidCallback action) => Future.microtask(() {
-    if (!_isDisposed) action();
+    if (!isDisposed) action();
   });
 
   @override

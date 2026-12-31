@@ -1,3 +1,23 @@
+## 1.2.0
+
+Everything is optional, and code written for earlier versions keeps working.
+
+**New**
+
+* `NumberPaginated.custom` hands over the items and the state, to draw a table, cards or any other layout.
+* `SliverNumberPaginated` works inside a `CustomScrollView`.
+* `cachedPages` remembers visited pages, and `prefetchNextPage` fetches the next one in advance.
+* `NumberPaginatedController.refresh()` loads the items again without leaving the current page.
+* `PaginatorOptions` adds a page size selector, the range of items on screen, and the position of the paginator: top, bottom, both or hidden.
+* `initialPage` opens any page first, for example from a URL.
+* `PageResult.withoutTotal` supports APIs that only tell if there are more items.
+* Lists and grids with `shrinkWrap: true` work inside a `SingleChildScrollView`.
+
+**Changed**
+
+* Lists and grids fetched page by page keep the previous items on screen, dimmed, while others load. Use `keepItemsWhileLoading: false` to show `onLoading` instead, or `reloadingBuilder` to change the look.
+* `PageResult.totalItems` can be null, when it was created with `PageResult.withoutTotal`.
+
 ## 1.1.0
 
 Code written for 1.0.x keeps compiling. See [Migrating from 1.0.x](https://github.com/RichardM20/number_paginated#migrating-from-10x).
