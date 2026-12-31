@@ -10,7 +10,7 @@ class GeneralProperties<T> {
 
   /// Called with the zero-based page once the first page is ready, and then
   /// each time the page changes.
-  final Function(int page)? onPageChanged;
+  final void Function(int page)? onPageChanged;
 
   /// Builds each item. `index` is the position of the item within its page.
   final ItemBuilder<T> itemBuilder;
@@ -53,6 +53,7 @@ class GeneralProperties<T> {
   /// Layout of a grid. Lists ignore it.
   final SliverGridDelegate gridDelegate;
 
+  /// Creates the options shared by every kind of data source.
   GeneralProperties({
     required this.limit,
     required this.itemBuilder,

@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:number_paginated_list/src/core/pagination/pagination.dart';
 import 'package:number_paginated_list/src/models/page_result.dart';
 
 /// Items that are fetched one page at a time.
 class PagedDataSource<T> extends DataSource<T> {
+  /// Creates the source.
   const PagedDataSource(this.fetchPage, {this.refreshKey});
 
+  /// Fetches one page, counting from zero.
   final Future<PageResult<T>> Function(int page, int limit) fetchPage;
 
   /// Fetches again from the first page when it changes.
@@ -13,11 +17,13 @@ class PagedDataSource<T> extends DataSource<T> {
 
   @override
   Pagination<T> createPagination(int limit, ValueChanged<int> onPageChanged) =>
-      PagedPagination(this, limit, onPageChanged);
+  /// Creates the pagination of a source, which loads when it starts.
+  PagedPagination(this, limit, onPageChanged);
 }
 
 /// Paginates a [PagedDataSource].
 class PagedPagination<T> extends Pagination<T> {
+  /// Creates the pagination of a source, which loads when it starts.
   PagedPagination(this._source, super.limit, super.onPageChanged);
 
   PagedDataSource<T> _source;
@@ -53,18 +59,18 @@ class PagedPagination<T> extends Pagination<T> {
     final target = clampPage(page);
     if (target == currentPage) return;
     setState(currentPage: target);
-    _fetch();
+    unawaited(_fetch());
     _reportPage();
   }
 
   @override
   void retry() {
-    if (!isLoading) _fetch();
+    if (!isLoading) unawaited(_fetch());
   }
 
   void _restart() {
     setState(currentPage: 0);
-    _fetch();
+    unawaited(_fetch());
   }
 
   Future<void> _fetch() async {

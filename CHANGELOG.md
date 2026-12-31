@@ -20,6 +20,7 @@ Code written for 1.0.x keeps compiling. See [Migrating from 1.0.x](https://githu
 * `onPageChanged` is called once per page change instead of twice.
 * A slow response no longer replaces a more recent one.
 * The controller can be replaced, and moving it before the first page or after the last one no longer throws an error.
+* Changing the page scrolls back to the top, and stateful items no longer inherit the state of the previous page.
 * Local lists show their items on the first frame, without a loading indicator.
 
 ## 1.0.2

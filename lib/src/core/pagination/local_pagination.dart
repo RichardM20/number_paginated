@@ -4,17 +4,21 @@ import 'package:number_paginated_list/src/core/pagination/pagination.dart';
 
 /// Items that the app already has.
 class LocalDataSource<T> extends DataSource<T> {
+  /// Creates the source.
   const LocalDataSource(this.data);
 
+  /// The items of every page.
   final List<T> data;
 
   @override
   Pagination<T> createPagination(int limit, ValueChanged<int> onPageChanged) =>
-      LocalPagination(this, limit, onPageChanged);
+  /// Creates the pagination of a source, which loads when it starts.
+  LocalPagination(this, limit, onPageChanged);
 }
 
 /// Paginates a [LocalDataSource].
 class LocalPagination<T> extends InMemoryPagination<T> {
+  /// Creates the pagination of a source, which loads when it starts.
   LocalPagination(this._source, super.limit, super.onPageChanged);
 
   LocalDataSource<T> _source;

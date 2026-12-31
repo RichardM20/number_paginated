@@ -4,8 +4,10 @@ import 'package:number_paginated_list/src/core/pagination/pagination.dart';
 
 /// Items that are fetched all at once.
 class RemoteDataSource<T> extends DataSource<T> {
+  /// Creates the source.
   const RemoteDataSource(this.fetchData, {this.totalPages});
 
+  /// Fetches the items of every page.
   final Future<List<T>> Function() fetchData;
 
   /// Replaces the number of pages that results from the fetched items.
@@ -13,11 +15,13 @@ class RemoteDataSource<T> extends DataSource<T> {
 
   @override
   Pagination<T> createPagination(int limit, ValueChanged<int> onPageChanged) =>
-      RemotePagination(this, limit, onPageChanged);
+  /// Creates the pagination of a source, which loads when it starts.
+  RemotePagination(this, limit, onPageChanged);
 }
 
 /// Paginates a [RemoteDataSource].
 class RemotePagination<T> extends InMemoryPagination<T> {
+  /// Creates the pagination of a source, which loads when it starts.
   RemotePagination(this._source, super.limit, super.onPageChanged);
 
   RemoteDataSource<T> _source;

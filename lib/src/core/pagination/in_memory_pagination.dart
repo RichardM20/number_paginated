@@ -3,6 +3,7 @@ import 'package:number_paginated_list/src/core/pagination/pagination.dart';
 
 /// Splits into pages a list that is entirely in memory.
 abstract class InMemoryPagination<T> extends Pagination<T> {
+  /// Creates a pagination without items.
   InMemoryPagination(super.limit, super.onPageChanged);
 
   /// The items of every page.

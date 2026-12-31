@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 /// To support a new kind of data, implement this class together with its
 /// [Pagination]. The widgets do not depend on any particular implementation.
 abstract class DataSource<T> {
+  /// Lets subclasses be constant.
   const DataSource();
 
   /// Creates the object that paginates this kind of data.
@@ -15,6 +16,7 @@ abstract class DataSource<T> {
 ///
 /// It knows nothing about widgets, which listen to it to show its state.
 abstract class Pagination<T> extends ChangeNotifier {
+  /// Creates a pagination with nothing loaded yet.
   Pagination(this.limit, this.onPageChanged);
 
   /// Number of items per page.

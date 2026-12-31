@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:number_paginated_list/src/core/pagination/pagination.dart';
 import 'package:number_paginated_list/src/core/types/def_types.dart';
@@ -7,6 +9,7 @@ import 'package:number_paginator/number_paginator.dart';
 /// Connects a [Pagination] to the widgets that show it and to the
 /// [NumberPaginatorController] that moves it.
 class PaginatedView<T> extends StatefulWidget {
+  /// Creates the view of [dataSource].
   const PaginatedView({
     super.key,
     required this.limit,
@@ -17,11 +20,22 @@ class PaginatedView<T> extends StatefulWidget {
     this.onPageChanged,
   });
 
+  /// Number of items per page.
   final int limit;
+
+  /// Where the items come from.
   final DataSource<T> dataSource;
+
+  /// How to show each state of a page.
   final ContentBuilders builders;
+
+  /// Replaces the default [NumberPaginator].
   final PaginatorBuilder? paginatorBuilder;
+
+  /// Moves between pages from outside the widget.
   final NumberPaginatorController? paginatorController;
+
+  /// Called with the zero-based page each time it changes.
   final void Function(int page)? onPageChanged;
 
   @override
@@ -60,7 +74,7 @@ class _PaginatedViewState<T> extends State<PaginatedView<T>> {
       );
     }
     // Moving the controller notifies other widgets, so it waits for the build.
-    Future.microtask(_syncController);
+    scheduleMicrotask(_syncController);
   }
 
   @override
@@ -113,7 +127,11 @@ class _PaginatedViewState<T> extends State<PaginatedView<T>> {
     final onPageChanged = widget.onPageChanged;
     if (onPageChanged == null) return;
     _isAfterPageChange = true;
-    WidgetsBinding.instance.endOfFrame.then((_) => _isAfterPageChange = false);
+    unawaited(
+      WidgetsBinding.instance.endOfFrame.then(
+        (_) => _isAfterPageChange = false,
+      ),
+    );
     onPageChanged(page);
   }
 

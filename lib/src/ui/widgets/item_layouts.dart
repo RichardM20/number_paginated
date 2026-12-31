@@ -18,7 +18,7 @@ ListBuilder listLayout<I>(GeneralProperties<I> properties) =>
       itemCount: items.length,
       itemBuilder:
           (context, index) =>
-              properties.itemBuilder(context, index, items[index]),
+              properties.itemBuilder(context, index, items[index] as I),
     );
 
 /// Lays out the items of a page as a [GridView].
@@ -34,5 +34,5 @@ ListBuilder gridLayout<I>(GeneralProperties<I> properties) =>
       itemCount: items.length,
       itemBuilder:
           (context, index) =>
-              properties.itemBuilder(context, index, items[index]),
+              properties.itemBuilder(context, index, items[index] as I),
     );
