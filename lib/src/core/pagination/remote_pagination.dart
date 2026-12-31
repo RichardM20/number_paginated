@@ -15,8 +15,7 @@ class RemoteDataSource<T> extends DataSource<T> {
 
   @override
   Pagination<T> createPagination(int limit, ValueChanged<int> onPageChanged) =>
-  /// Creates the pagination of a source, which loads when it starts.
-  RemotePagination(this, limit, onPageChanged);
+      RemotePagination(this, limit, onPageChanged);
 }
 
 /// Paginates a [RemoteDataSource].

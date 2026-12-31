@@ -17,8 +17,7 @@ class PagedDataSource<T> extends DataSource<T> {
 
   @override
   Pagination<T> createPagination(int limit, ValueChanged<int> onPageChanged) =>
-  /// Creates the pagination of a source, which loads when it starts.
-  PagedPagination(this, limit, onPageChanged);
+      PagedPagination(this, limit, onPageChanged);
 }
 
 /// Paginates a [PagedDataSource].

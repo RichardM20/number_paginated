@@ -12,8 +12,7 @@ class LocalDataSource<T> extends DataSource<T> {
 
   @override
   Pagination<T> createPagination(int limit, ValueChanged<int> onPageChanged) =>
-  /// Creates the pagination of a source, which loads when it starts.
-  LocalPagination(this, limit, onPageChanged);
+      LocalPagination(this, limit, onPageChanged);
 }
 
 /// Paginates a [LocalDataSource].
