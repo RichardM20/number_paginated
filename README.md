@@ -14,6 +14,50 @@ It is made for admin panels, catalogs and any screen where people need to know w
 
 Try it in the [web demo](https://richardm20.github.io/number_paginated/), or read the [code of this table](https://github.com/RichardM20/number_paginated/blob/main/example/lib/orders_page.dart).
 
+## Install
+
+```sh
+flutter pub add number_paginated_list
+```
+
+```dart
+import 'package:number_paginated_list/number_paginated_list.dart';
+```
+
+It needs Flutter 3.29.2 or later, and works on Android, iOS, web, Windows, macOS and Linux.
+
+## Start with a list in memory
+
+Give it the data, how many items go on each page, and how to draw one. This is a complete app:
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:number_paginated_list/number_paginated_list.dart';
+
+void main() => runApp(const MyApp());
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    home: Scaffold(
+      body: SafeArea(
+        child: NumberPaginated<String>.listView(
+          properties: NumberPaginatedProps(
+            data: List.generate(100, (i) => 'Item $i'),
+            limit: 10,
+            itemBuilder: (context, index, item) => ListTile(title: Text(item)),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+```
+
+For a grid, use `NumberPaginated.gridView` with the same properties.
+
 ## A table connected to an API
 
 ```dart
@@ -89,18 +133,6 @@ The list and grid constructors depend on where the data is:
 | An API that returns one page | `PagedProperties` | `PageSource.pages` |
 
 ## Usage
-
-### Local data
-
-```dart
-NumberPaginated<String>.listView(
-  properties: NumberPaginatedProps(
-    data: List.generate(100, (i) => 'item $i'),
-    limit: 5,
-    itemBuilder: (context, index, item) => Text(item),
-  ),
-);
-```
 
 ### An API that returns one page at a time
 
@@ -251,6 +283,17 @@ For data fetched page by page:
 | `prefetchNextPage` | Fetches the next page in advance. It is false by default. |
 
 For lists and grids: `itemBuilder`, `separatorBuilder` (lists), `gridDelegate` (grids), `padding`, `physics`, `scrollController`, `scrollDirection`, `shrinkWrap` and `reverse`.
+
+## Examples
+
+The [example app](https://github.com/RichardM20/number_paginated/tree/main/example) has one tab for each case:
+
+| Tab | What it shows | Code |
+| --- | --- | --- |
+| Orders table | A table with search, page sizes, cache and refresh | [orders_page.dart](https://github.com/RichardM20/number_paginated/blob/main/example/lib/orders_page.dart) |
+| List Local, Grid Local | Data in memory | [main.dart](https://github.com/RichardM20/number_paginated/blob/main/example/lib/main.dart) |
+| List Network, Grid Network | An API that returns everything | [main.dart](https://github.com/RichardM20/number_paginated/blob/main/example/lib/main.dart) |
+| List Paged | An API that returns one page at a time | [main.dart](https://github.com/RichardM20/number_paginated/blob/main/example/lib/main.dart) |
 
 ## Custom paginator
 
