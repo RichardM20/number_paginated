@@ -18,6 +18,11 @@ Everything is optional, and code written for earlier versions keeps working.
 * Lists and grids fetched page by page keep the previous items on screen, dimmed, while others load. Use `keepItemsWhileLoading: false` to show `onLoading` instead, or `reloadingBuilder` to change the look.
 * `PageResult.totalItems` can be null, when it was created with `PageResult.withoutTotal`.
 
+**Coming in 2.0.0**
+
+* `AsyncProperties.totalCount`, and `onLoading` and `onError` in `NumberPaginatedProps`, will be removed. They are deprecated since 1.1.0.
+* The `item` of `itemBuilder` will have the type of your data in `NumberPaginatedProps` and `AsyncProperties`, where it is `dynamic` today.
+
 ## 1.1.0
 
 Code written for 1.0.x keeps compiling. See [Migrating from 1.0.x](https://github.com/RichardM20/number_paginated#migrating-from-10x).

@@ -336,6 +336,8 @@ Your code keeps compiling and working. You may see deprecation warnings for opti
 | `AsyncProperties.totalCount` | It was used as a number of pages, not of items, and it added empty pages. Remove it, or fetch page by page as shown below. |
 | `NumberPaginatedProps.onLoading` and `onError` | Remove them. They never had any effect, because local data does not load or fail. |
 
+One more change in 2.0.0 cannot show a warning in the editor: the `item` that `itemBuilder` receives in `NumberPaginatedProps` and `AsyncProperties` will have the type of your data instead of `dynamic`. Most code will not notice. It only matters if your builder uses a member that the declared type does not have, for example with a `List<Object>`. To be ready, declare the real type: `NumberPaginated<User>.listView(...)` with a `List<User>`.
+
 If your API returns one page at a time, change this:
 
 ```dart

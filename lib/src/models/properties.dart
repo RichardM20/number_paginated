@@ -99,6 +99,8 @@ class GeneralProperties<T> {
 /// paginate them in memory.
 ///
 /// If your API returns one page at a time, use [PagedProperties].
+///
+/// The `item` of `itemBuilder` is dynamic. In 2.0.0 it will have the type [T].
 // Extends the dynamic version on purpose: giving `itemBuilder` the type T
 // could stop code written for 1.0.x from compiling.
 class AsyncProperties<T> extends GeneralProperties<dynamic> {
@@ -152,6 +154,8 @@ class AsyncProperties<T> extends GeneralProperties<dynamic> {
 
 /// Configures `NumberPaginated.listView` and `NumberPaginated.gridView`,
 /// which paginate items that are already in memory.
+///
+/// The `item` of `itemBuilder` is dynamic. In 2.0.0 it will have the type [T].
 // Extends the dynamic version for the same reason as AsyncProperties.
 class NumberPaginatedProps<T> extends GeneralProperties<dynamic> {
   /// All the items, across every page.
